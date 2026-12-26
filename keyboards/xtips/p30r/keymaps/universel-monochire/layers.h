@@ -2,6 +2,13 @@
 
 #include QMK_KEYBOARD_H
 
+enum bl_keycodes {
+	AO_BLON = SAFE_RANGE,
+	AO_BLOF,
+	AO_BLU,
+	AO_BLD
+};
+
 enum mn_layers {
 	_UNIV_1,
 	_UNIV_2,
