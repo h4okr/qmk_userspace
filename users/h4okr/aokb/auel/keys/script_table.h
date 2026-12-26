@@ -1,0 +1,47 @@
+// Généré par tools/gen_script_table.py : ne pas modifier à la main.
+static const uint8_t PROGMEM script_table[] = {
+    [KC_GRV] = 0x3c, // « $ # »
+    [KC_4] = 0x30, // « ( [ »
+    [KC_5] = 0x10, // « ) ] »
+    [KC_6] = 0x10, // « = ≡ »
+    [KC_7] = 0x10, // « + ± »
+    [KC_8] = 0x10, // « - ‑ »
+    [KC_9] = 0x10, // « / \ »
+    [KC_0] = 0x10, // « * × »
+    [KC_MINS] = 0x30, // « @ % »
+    [KC_EQL] = 0x20, // « ~ ^ »
+    [KC_Q] = 0x3f, // « y Y »
+    [KC_W] = 0x3c, // « ê Ê »
+    [KC_E] = 0x1c, // « é É »
+    [KC_R] = 0x1c, // « è È »
+    [KC_T] = 0x10, // « ! ‽ »
+    [KC_Y] = 0x1f, // « x X »
+    [KC_U] = 0x3f, // « n N »
+    [KC_I] = 0x3f, // « m M »
+    [KC_O] = 0x0f, // « k K »
+    [KC_P] = 0x1d, // « w W »
+    [KC_LBRC] = 0x3f, // « z Z »
+    [KC_RBRC] = 0x1c, // « à À »
+    [KC_A] = 0x3f, // « a A »
+    [KC_S] = 0x3f, // « u U »
+    [KC_D] = 0x3f, // « e E »
+    [KC_F] = 0x3f, // « l L »
+    [KC_G] = 0x34, // « ’ ? »
+    [KC_H] = 0x3f, // « r R »
+    [KC_J] = 0x3f, // « t T »
+    [KC_K] = 0x3f, // « s S »
+    [KC_L] = 0x1c, // « q Q »
+    [KC_SCLN] = 0x3f, // « p P »
+    [KC_QUOT] = 0x3f, // « f F »
+    [KC_NUBS] = 0x3f, // « h H »
+    [KC_Z] = 0x3f, // « j J »
+    [KC_X] = 0x3f, // « i I »
+    [KC_C] = 0x3f, // « o O »
+    [KC_V] = 0x30, // « , ; »
+    [KC_B] = 0x20, // « . : »
+    [KC_N] = 0x1f, // « d D »
+    [KC_M] = 0x3f, // « c C »
+    [KC_COMM] = 0x3f, // « g G »
+    [KC_DOT] = 0x1f, // « b B »
+    [KC_SLSH] = 0x3f, // « v V »
+};

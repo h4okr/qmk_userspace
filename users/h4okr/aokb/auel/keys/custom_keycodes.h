@@ -38,6 +38,10 @@ enum custom_keycodes {
   AO_BLON,
   // Special commands
   AO_LINK,
+  AO_FRAN,
+  AO_GREK,
+  AO_RUSS,
+  AO_PHON,
   // End of list mark
   AO_SAFE_RANGE
 };

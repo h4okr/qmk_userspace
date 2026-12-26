@@ -5,6 +5,7 @@
 #include "../../../../../../users/h4okr/aokb/auel/keys/layer_keys.h"
 #include "../../../../../../users/h4okr/aokb/auel/keys/custom_shift.c"
 #include "../../../../../../users/h4okr/aokb/auel/keys/utilities.h"
+#include "../../../../../../users/h4okr/aokb/auel/keys/scripts.h"
 
 #define AO_MPLS RIGHT_POINTER_DEFAULT_DPI_FORWARD
 #define AO_MMNS RIGHT_POINTER_DEFAULT_DPI_REVERSE
@@ -21,8 +22,21 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   if (!aokb_utilities_process_keys(keycode, record)) { return false; }
   if (!aokb_auel_layer_process_keys(keycode, record)) { return false; }
   if (!aokb_auel_custom_process_keys(keycode, record)) { return false; }
+  if (!aokb_auel_script_process_keys(keycode, record)) { return false; }
 
   return true;
+}
+
+void keyboard_post_init_user(void) {
+  aokb_auel_script_sync_init();
+}
+
+void housekeeping_task_user(void) {
+  aokb_auel_script_sync_task();
+}
+
+void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
+  aokb_auel_script_post_process_keys(keycode, record);
 }
 
 // TODO move this to user
@@ -109,10 +123,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [_CONFIG] = LAYOUT_fun_full_bottom_row(
     KC_SLEP,QK_BOOT,_______,_______,_______,_______,                                      AO_MPLS,AO_MMNS,_______,RECSTOP,REPLAY2,RECORD2,
     _______,_______,_______,_______,RM_HUED,RM_HUEU,                                      KC_BRIU,KC_BRID,_______,_______,_______,_______,
-    _______,_______,_______,_______,RM_PREV,RM_NEXT,                                      _______,_______,_______,_______,_______,_______,
-    _______,_______,_______,_______,RM_OFF, RM_ON,                                        _______,_______,_______,_______,_______,_______,
-    _______,_______,_______,_______,RM_VALD,RM_VALU,                                      _______,_______,_______,_______,_______,_______,
-    _______,_______,_______,_______,_______,  _______,_______,_______,  _______,_______,_______,  _______,_______,_______,_______,_______,
+    _______,AO_GREK,_______,_______,RM_PREV,RM_NEXT,                                      _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,RM_OFF, RM_ON,                                        AO_RUSS,_______,_______,_______,AO_PHON,_______,
+    _______,_______,_______,_______,RM_VALD,RM_VALU,                                      _______,_______,_______,AO_GREK,_______,_______,
+    _______,_______,_______,_______,AO_FRAN,  _______,AO_FRAN,_______,  _______,AO_FRAN,_______,  AO_FRAN,_______,_______,_______,_______,
                                               _______,_______,_______,  _______,_______,_______
   ),
   [_FUNC] = LAYOUT_fun_full_bottom_row(
