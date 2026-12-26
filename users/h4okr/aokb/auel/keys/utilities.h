@@ -1,7 +1,7 @@
 #include QMK_KEYBOARD_H
 #include "./custom_keycodes.h"
 
-#define S_PASTE G(KC_U)
+#define S_PASTE G(KC_SLSH)
 // 2.C.1 Movements
 #define MV_WDST C(KC_LEFT) // move to word start
 #define MV_WDEN C(KC_RGHT) // move to word end

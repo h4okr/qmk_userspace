@@ -7,24 +7,24 @@ bool aokb_utilities_process_keys(uint16_t keycode, keyrecord_t *record) {
     case AO_CUT:
       if (record->event.pressed) {
         register_code16(KC_LCTL);
-        register_code16(KC_C);
-        unregister_code16(KC_C);
+        register_code16(KC_Y);
+        unregister_code16(KC_Y);
         unregister_code16(KC_LCTL);
       }
       return false;
     case AO_COPY:
       if (record->event.pressed) {
         register_code16(KC_LCTL);
-        register_code16(KC_H);
-        unregister_code16(KC_H);
+        register_code16(KC_M);
+        unregister_code16(KC_M);
         unregister_code16(KC_LCTL);
       }
       return false;
     case AO_PSTE:
       if (record->event.pressed) {
         register_code16(KC_LCTL);
-        register_code16(KC_U);
-        unregister_code16(KC_U);
+        register_code16(KC_SLSH);
+        unregister_code16(KC_SLSH);
         unregister_code16(KC_LCTL);
       }
       return false;
