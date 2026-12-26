@@ -1,6 +1,7 @@
 # override default userspace
 USER_NAME := h4okr/stdev-nobl
 
+CAPS_WORD_ENABLE = yes
 NKRO_ENABLE = yes
 LTO_ENABLE = no
 QMK_SETTINGS = yes

@@ -34,4 +34,4 @@
 
 #define AO_CFG  MO(_CONFIG)
 #define AO_ADVM TG(_ADVANCED_MODS)
-#define AO_AO  MO(_IDE_SHORTCUTS)
+#define AO_AO   MO(_IDE_SHORTCUTS)
