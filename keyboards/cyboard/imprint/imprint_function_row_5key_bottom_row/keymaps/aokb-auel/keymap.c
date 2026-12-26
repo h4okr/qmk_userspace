@@ -27,9 +27,34 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   return true;
 }
 
+#ifdef RGB_MATRIX_ENABLE
+// Index des DEL (diodes électroluminescentes) sous les touches MS_BTN1 et MS_BTN2,
+// voir "rgb_matrix.layout" dans info.json du clavier Imprint
+static const uint8_t indicator_leds[] = {8, 2, 129, 135};
+#endif
+
+/** Initialise la synchronisation entre moitiés et éteint l'éclairage de fond. */
 void keyboard_post_init_user(void) {
   aokb_auel_script_sync_init();
+#ifdef RGB_MATRIX_ENABLE
+  // Fond noir sans écriture en EEPROM : seuls les indicateurs s'allument
+  rgb_matrix_enable_noeeprom();
+  rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_COLOR);
+  rgb_matrix_sethsv_noeeprom(HSV_OFF);
+#endif
 }
+
+#ifdef RGB_MATRIX_ENABLE
+/** Allume en orange les quatre touches indicatrices tant que _MOVE est active. */
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+  if (layer_state_is(_MOVE)) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(indicator_leds); i++) {
+      RGB_MATRIX_INDICATOR_SET_COLOR(indicator_leds[i], 120, 40, 0);
+    }
+  }
+  return false;
+}
+#endif
 
 void housekeeping_task_user(void) {
   aokb_auel_script_sync_task();
