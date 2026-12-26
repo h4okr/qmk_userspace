@@ -17,18 +17,18 @@ bool aokb_auel_layer_process_keys(uint16_t keycode, keyrecord_t *record) {
         case AO_NUM:
             if (record->event.pressed) {
                 layer_on(_NUM);
-                register_code(KC_CAPS);
+                register_code(KC_SCRL);
             } else {
-                unregister_code(KC_CAPS);
+                unregister_code(KC_SCRL);
                 layer_off(_NUM);
             }
             return false;
         case AO_SYMB:
             if (record->event.pressed) {
                 layer_on(_SYMB);
-                register_code(KC_PAUS);
+                register_code(KC_CAPS);
             } else {
-                unregister_code(KC_PAUS);
+                unregister_code(KC_CAPS);
                 layer_off(_SYMB);
             }
     }
