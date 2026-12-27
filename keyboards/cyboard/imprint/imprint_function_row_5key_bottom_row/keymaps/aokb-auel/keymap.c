@@ -6,6 +6,7 @@
 #include "../../../../../../users/h4okr/aokb/auel/keys/custom_shift.c"
 #include "../../../../../../users/h4okr/aokb/auel/keys/utilities.h"
 #include "../../../../../../users/h4okr/aokb/auel/keys/scripts.h"
+#include "../../../../../../users/h4okr/aokb/auel/keys/lighting.h"
 
 #define AO_MPLS RIGHT_POINTER_DEFAULT_DPI_FORWARD
 #define AO_MMNS RIGHT_POINTER_DEFAULT_DPI_REVERSE
@@ -22,42 +23,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   if (!aokb_utilities_process_keys(keycode, record)) { return false; }
   if (!aokb_auel_layer_process_keys(keycode, record)) { return false; }
   if (!aokb_auel_custom_process_keys(keycode, record)) { return false; }
+  if (!aokb_auel_lighting_process_keys(keycode, record)) { return false; }
   if (!aokb_auel_script_process_keys(keycode, record)) { return false; }
 
   return true;
 }
 
-#ifdef RGB_MATRIX_ENABLE
-// Index des DEL (diodes électroluminescentes) sous les touches MS_BTN1 et MS_BTN2,
-// voir "rgb_matrix.layout" dans info.json du clavier Imprint
-static const uint8_t indicator_leds[] = {8, 2, 129, 135};
-#endif
-
-/** Initialise la synchronisation entre moitiés et éteint l'éclairage de fond. */
+/** Initialise la synchronisation entre moitiés et l’éclairage. */
 void keyboard_post_init_user(void) {
   aokb_auel_script_sync_init();
-#ifdef RGB_MATRIX_ENABLE
-  // Fond noir sans écriture en EEPROM : seuls les indicateurs s'allument
-  rgb_matrix_enable_noeeprom();
-  rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_COLOR);
-  rgb_matrix_sethsv_noeeprom(HSV_OFF);
-#endif
+  aokb_auel_lighting_init();
 }
 
-#ifdef RGB_MATRIX_ENABLE
-/** Allume en orange les quatre touches indicatrices tant que _MOVE est active. */
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-  if (layer_state_is(_MOVE)) {
-    for (uint8_t i = 0; i < ARRAY_SIZE(indicator_leds); i++) {
-      RGB_MATRIX_INDICATOR_SET_COLOR(indicator_leds[i], 120, 40, 0);
-    }
-  }
-  return false;
-}
-#endif
-
+/** Recopie l’état vers la moitié esclave. */
 void housekeeping_task_user(void) {
   aokb_auel_script_sync_task();
+  aokb_auel_lighting_task();
 }
 
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -105,6 +86,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_EQL, KC_1,   KC_2,   KC_3,   KC_4,   KC_5,                                         KC_6,   KC_7,   KC_8,   KC_9,   KC_0,   KC_MINS,
     KC_TAB, KC_Q,   KC_W,   KC_E,   KC_R,   KC_T,                                         KC_Y,   KC_U,   KC_I,   KC_O,   KC_P,   KC_LBRC,
     KC_LALT,KC_A,   KC_S,   KC_F,   KC_G,   KC_H,                                         KC_J,   KC_K,   KC_L,   KC_SCLN,KC_QUOT,KC_NUHS,
+    KC_LALT,KC_A,   KC_S,   KC_D,   KC_F,   KC_G,                                         KC_H,   KC_J,   KC_K,   KC_L,   KC_SCLN,KC_QUOT,
     KC_LCTL,KC_NUBS,KC_Z,   KC_X,   KC_C,   KC_V,                                         KC_B,   KC_N,   KC_M,   KC_COMM,KC_DOT, KC_SLSH,
     AO_FN,  AO_SYMB,KC_LGUI,KC_DLR, KC_SPC,   KC_LSFT,KC_SPC,  AO_FN,   KC_TAB, KC_SPC, AO_MOVE,  KC_SPC, AO_SYMB,KC_ENT, KC_RBRC,AO_LCTL,
                                               AO_NUM, KC_RALT, KC_ENT,  AO_NUM, KC_RSFT,KC_RALT
@@ -146,11 +128,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                               _______,_______,_______,  _______,_______,_______
   ),
   [_CONFIG] = LAYOUT_fun_full_bottom_row(
-    KC_SLEP,QK_BOOT,_______,_______,_______,_______,                                      AO_MPLS,AO_MMNS,_______,RECSTOP,REPLAY2,RECORD2,
-    _______,_______,_______,_______,RM_HUED,RM_HUEU,                                      KC_BRIU,KC_BRID,_______,_______,_______,_______,
-    _______,AO_GREK,_______,_______,RM_PREV,RM_NEXT,                                      _______,_______,_______,_______,_______,_______,
-    _______,_______,_______,_______,RM_OFF, RM_ON,                                        AO_RUSS,_______,_______,_______,AO_PHON,_______,
-    _______,_______,_______,_______,RM_VALD,RM_VALU,                                      _______,_______,_______,AO_GREK,_______,_______,
+    KC_SLEP,QK_BOOT,_______,AO_STD, _______,_______,                                      AO_MPLS,AO_MMNS,_______,RECSTOP,REPLAY2,RECORD2,
+    _______,_______,_______,_______,AO_L2OF,AO_L2ON,                                      KC_BRIU,KC_BRID,_______,_______,_______,_______,
+    _______,AO_GREK,_______,_______,AO_L2D, AO_L2U,                                       _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,AO_L1OF,AO_L1ON,                                      AO_RUSS,_______,_______,_______,AO_PHON,_______,
+    _______,_______,_______,_______,AO_L1D, AO_L1U,                                       _______,_______,_______,AO_GREK,_______,_______,
     _______,_______,_______,_______,AO_FRAN,  _______,AO_FRAN,_______,  _______,AO_FRAN,_______,  AO_FRAN,_______,_______,_______,_______,
                                               _______,_______,_______,  _______,_______,_______
   ),
@@ -169,7 +151,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,KC_6,
     _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,KC_F9,
     _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,KC_EQL,
-    _______,_______,KC_CALC,_______,_______,  _______,_______,_______,  _______,_______,_______,  KC_P0,  KC_P0,  KC_PENT,KC_PDOT,_______,
+    _______,_______,KC_CALC,_______,_______,  _______,_______,_______,  _______,_______,_______,  KC_EQL, KC_EQL, KC_PENT,KC_X,   _______,
                                               _______,_______,_______,  _______,_______,_______
   ),
   [_SYMB] = LAYOUT_fun_full_bottom_row(

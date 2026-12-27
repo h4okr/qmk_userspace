@@ -5,9 +5,6 @@
 #include "../layers/aokb_auel.h"
 #include "script_table.h"
 
-/** Même ordre que MODES dans tools/gen_script_table.py, après SCRIPT_LATIN. */
-typedef enum { SCRIPT_LATIN, SCRIPT_GREEK, SCRIPT_RUSSIAN, SCRIPT_PHONETIC } script_t;
-
 /** Touche morte de chaque mode, sur AltGr. */
 static const uint16_t dead_keys[] = {
     [SCRIPT_GREEK]    = RALT(KC_Q),
@@ -18,6 +15,10 @@ static const uint16_t dead_keys[] = {
 // Le maître, qui traite les touches des deux côtés, fait foi ; l’esclave n’en reçoit qu’une copie.
 static script_t script   = SCRIPT_LATIN;
 static uint16_t prefixed = KC_NO;
+
+script_t aokb_auel_script_current(void) {
+    return script;
+}
 
 /** Indique si la touche morte du mode courant transforme le caractère de `keycode`. */
 static bool needs_dead_key(uint16_t keycode) {

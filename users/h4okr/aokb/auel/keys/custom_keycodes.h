@@ -32,10 +32,16 @@ enum custom_keycodes {
   AO_COPY,
   AO_PSTE,
   // Lighting custom commands
-  AO_BLU,
-  AO_BLD,
-  AO_BLOF,
-  AO_BLON,
+  // Intensité 1 : toutes les couches sauf celles du groupe 2, langues et enregistrement
+  AO_L1U,
+  AO_L1D,
+  AO_L1OF,
+  AO_L1ON,
+  // Intensité 2 : _STD, _CTRL, _ALT, _GUI
+  AO_L2U,
+  AO_L2D,
+  AO_L2OF,
+  AO_L2ON,
   // Special commands
   AO_LINK,
   AO_FRAN,

@@ -1,0 +1,165 @@
+#include "lighting.h"
+#include <string.h>
+#include "transactions.h"
+#include "colors.h"
+#include "custom_keycodes.h"
+#include "scripts.h"
+#include "../layers/aokb_auel.h"
+
+#define LEVEL_STEP 16
+#define MAX_DIMMING (15 * LEVEL_STEP)
+#define BLINK_MS 400
+
+/** Intensités : la première pour les couches courantes, les langues et l’enregistrement, la seconde pour _STD, _CTRL, _ALT, _GUI. */
+enum { MAIN_GROUP, MODIFIER_GROUP };
+
+/** Réglages en EEPROM (eeconfig « user ») : la valeur 0 d’une mémoire vierge vaut « allumé, pleine intensité ». */
+typedef union {
+    uint32_t raw;
+    struct {
+        uint8_t dimming; // 255 - intensité
+        bool    off;
+    } group[2];
+} settings_t;
+
+// Le maître fait foi ; l’esclave reçoit une copie de l’état.
+static struct {
+    settings_t settings;
+    int8_t     recording; // direction de la macro dynamique : 1, -1, ou 0 hors enregistrement
+} state;
+
+/** Enregistrement d’une macro dynamique commencé. */
+bool dynamic_macro_record_start_user(int8_t direction) {
+    state.recording = direction;
+    return true;
+}
+
+/** Enregistrement d’une macro dynamique terminé. */
+bool dynamic_macro_record_end_user(int8_t direction) {
+    state.recording = 0;
+    return true;
+}
+
+bool aokb_auel_lighting_process_keys(uint16_t keycode, keyrecord_t *record) {
+    if (keycode < AO_L1U || keycode > AO_L2ON) return true;
+    if (record->event.pressed) {
+        // Les codes se suivent par groupes de quatre : U, D, OF, ON.
+        const uint8_t index   = keycode - AO_L1U;
+        uint8_t      *dimming = &state.settings.group[index / 4].dimming;
+        bool         *off     = &state.settings.group[index / 4].off;
+        switch (index % 4) {
+            case 0: if (*dimming >= LEVEL_STEP) *dimming -= LEVEL_STEP; break;
+            case 1: if (*dimming < MAX_DIMMING) *dimming += LEVEL_STEP; break;
+            case 2: *off = true; break;
+            case 3: *off = false; break;
+        }
+    }
+    return false;
+}
+
+/** Esclave : reçoit l’état envoyé par le maître. */
+static void receive_state(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
+    if (in_size == sizeof(state)) memcpy(&state, in_data, sizeof(state));
+}
+
+void aokb_auel_lighting_init(void) {
+    state.settings.raw = eeconfig_read_user();
+    transaction_register_rpc(AOKB_SYNC_LIGHT, receive_state);
+#ifdef RGB_MATRIX_ENABLE
+    // Fond noir sans écriture en EEPROM : seuls les indicateurs s’allument
+    rgb_matrix_enable_noeeprom();
+    rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_COLOR);
+    rgb_matrix_sethsv_noeeprom(HSV_OFF);
+#endif
+}
+
+void aokb_auel_lighting_task(void) {
+    // Chaque moitié mémorise les réglages : l’une ou l’autre peut être branchée en USB.
+    // La fonction n’écrit que si la valeur change.
+    static uint32_t saved = 0;
+    if (state.settings.raw != saved) {
+        saved = state.settings.raw;
+        eeconfig_update_user(saved);
+    }
+
+    static uint8_t  last_sent[sizeof(state)];
+    static uint32_t last_sync = 0;
+    if (!is_keyboard_master()) return;
+    // Envoi à chaque changement, puis toutes les 500 ms pour rattraper une moitié rebranchée.
+    if (!memcmp(&state, last_sent, sizeof(state)) && timer_elapsed32(last_sync) < 500) return;
+    if (transaction_rpc_send(AOKB_SYNC_LIGHT, sizeof(state), &state)) memcpy(last_sent, &state, sizeof(state));
+    last_sync = timer_read32();
+}
+
+#ifdef RGB_MATRIX_ENABLE
+// Index des DEL (diodes électroluminescentes) gauche et droite, voir "rgb_matrix.layout" dans info.json
+static const uint8_t btn1_leds[] = {2, 129};
+static const uint8_t btn2_leds[] = {8, 135};
+
+/** Couleur ramenée à l’intensité du groupe ; noir si le groupe est éteint. */
+static rgb_t shade(uint8_t group, uint8_t r, uint8_t g, uint8_t b) {
+    const uint16_t level = state.settings.group[group].off ? 0 : 255 - state.settings.group[group].dimming;
+    return (rgb_t){.r = r * level / 255, .g = g * level / 255, .b = b * level / 255};
+}
+
+/** Couleur d’une couche simple ; noir sur _AUEL. */
+static rgb_t layer_color(uint8_t layer) {
+    switch (layer) {
+        case _STD:    return shade(MODIFIER_GROUP, AOKB_WHITE);
+        case _CTRL:   return shade(MODIFIER_GROUP, AOKB_RED_ORANGE);
+        case _ALT:    return shade(MODIFIER_GROUP, AOKB_BLUE_VIOLET);
+        case _GUI:    return shade(MODIFIER_GROUP, AOKB_GREEN_YELLOW);
+        case _BLUE:   return shade(MAIN_GROUP, AOKB_BLUE);
+        case _NUM:    return shade(MAIN_GROUP, AOKB_GREEN);
+        case _SYMB:   return shade(MAIN_GROUP, AOKB_RED);
+        case _TRI:    return shade(MAIN_GROUP, AOKB_WHITE);
+        case _FUNC:   return shade(MAIN_GROUP, AOKB_YELLOW);
+        case _AO:     return shade(MAIN_GROUP, AOKB_AO);
+        case _MOVE:   return shade(MAIN_GROUP, AOKB_ORANGE);
+        case _CONFIG: return shade(MAIN_GROUP, AOKB_PINK);
+        default:      return shade(MAIN_GROUP, AOKB_BLACK);
+    }
+}
+
+/** Applique `color` à une paire de DEL. */
+static void set_pair(const uint8_t leds[2], rgb_t color, uint8_t led_min, uint8_t led_max) {
+    for (uint8_t i = 0; i < 2; i++) {
+        RGB_MATRIX_INDICATOR_SET_COLOR(leds[i], color.r, color.g, color.b);
+    }
+}
+
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    // Une couche combinée se lit sur deux touches : première couche sur MS_BTN1, seconde sur MS_BTN2.
+    const uint8_t layer = get_highest_layer(layer_state);
+    uint8_t       first = layer, second = layer;
+    switch (layer) {
+        case _NU_SY: first = _NUM; second = _SYMB; break;
+        case _B_NUM: first = _BLUE; second = _NUM; break;
+        case _B_SYM: first = _BLUE; second = _SYMB; break;
+    }
+    rgb_t btn1 = layer_color(first);
+    rgb_t btn2 = layer_color(second);
+
+    // Un clignotement alterne avec la couleur de la couche (noir sans couche).
+    const bool lit = sync_timer_read32() / BLINK_MS % 2 == 0;
+
+    // MS_BTN1 : enregistrement d’une macro (RECORD en « ao », RECORD2 en rouge).
+    if (state.recording && lit) {
+        btn1 = state.recording > 0 ? shade(MAIN_GROUP, AOKB_AO) : shade(MAIN_GROUP, AOKB_RED);
+    }
+
+    // MS_BTN2 : mode d’écriture ; en français et hors couche combinée, copie de MS_BTN1.
+    const script_t script = aokb_auel_script_current();
+    if (script == SCRIPT_LATIN) {
+        if (first == second) btn2 = btn1;
+    } else if (lit) {
+        btn2 = script == SCRIPT_GREEK     ? shade(MAIN_GROUP, AOKB_GREEK_BLUE)
+               : script == SCRIPT_RUSSIAN ? shade(MAIN_GROUP, AOKB_RED)
+                                          : shade(MAIN_GROUP, AOKB_ROSE);
+    }
+
+    set_pair(btn1_leds, btn1, led_min, led_max);
+    set_pair(btn2_leds, btn2, led_min, led_max);
+    return false;
+}
+#endif
