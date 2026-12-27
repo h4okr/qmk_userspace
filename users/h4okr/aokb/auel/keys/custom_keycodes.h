@@ -48,6 +48,17 @@ enum custom_keycodes {
   AO_GREK,
   AO_RUSS,
   AO_PHON,
+  // Numbers 
+  AO_0,
+  AO_1,
+  AO_2,
+  AO_3,
+  AO_4,
+  AO_5,
+  AO_6,
+  AO_7,
+  AO_8,
+  AO_9,
   // End of list mark
   AO_SAFE_RANGE
 };
