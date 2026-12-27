@@ -2,6 +2,7 @@
 #include "custom_keys.h"
 #include "utilities.h"
 #include "custom_keycodes.h"
+#include "../layers/aokb_auel.h"
 
 bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
   switch (keycode) {
@@ -23,7 +24,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P0);
       } else {
         unregister_code16(KC_P0);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_1:
@@ -32,7 +33,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P1);
       } else {
         unregister_code16(KC_P1);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_2:
@@ -41,7 +42,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P2);
       } else {
         unregister_code16(KC_P2);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_3:
@@ -50,7 +51,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P3);
       } else {
         unregister_code16(KC_P3);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_4:
@@ -59,7 +60,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P4);
       } else {
         unregister_code16(KC_P4);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_5:
@@ -68,7 +69,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P5);
       } else {
         unregister_code16(KC_P5);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_6:
@@ -77,7 +78,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P6);
       } else {
         unregister_code16(KC_P6);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_7:
@@ -86,7 +87,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P7);
       } else {
         unregister_code16(KC_P7);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_8:
@@ -95,7 +96,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P8);
       } else {
         unregister_code16(KC_P8);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
     case AO_9:
@@ -104,7 +105,7 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         register_code16(KC_P9);
       } else {
         unregister_code16(KC_P9);
-        register_code(KC_SCRL);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
   }
