@@ -26,7 +26,7 @@ enum custom_keycodes {
   DV_DNQL, // !==
   DV_ARRF, // " => ",
   DV_LNOT, // add ! before word,
-  DV_APOS,
+  DV_APOS, // '
   // Cut/copy/paste
   AO_CUT,
   AO_COPY,

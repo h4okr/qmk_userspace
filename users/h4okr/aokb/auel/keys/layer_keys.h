@@ -10,6 +10,7 @@
 
 // utility layers
 #define AO_STD  TG(_STD)
+#define AO_CODE TG(_CODE) // frappe de développement
 #define AO_FN   MO(_FUNC)
 #define AO_MOVE TT(_MOVE)
 #define AO_CFG  MO(_CONFIG)

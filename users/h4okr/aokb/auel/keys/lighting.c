@@ -5,12 +5,13 @@
 #include "custom_keycodes.h"
 #include "scripts.h"
 #include "../layers/aokb_auel.h"
+#include "../layers/aokb_dev.h"
 
 #define LEVEL_STEP 16
 #define MAX_DIMMING (15 * LEVEL_STEP)
 #define BLINK_MS 400
 
-/** Intensités : la première pour les couches courantes, les langues et l’enregistrement, la seconde pour _STD, _CTRL, _ALT, _GUI. */
+/** Intensités : la première pour les couches courantes, les langues et l’enregistrement, la seconde pour _STD, _CTRL, _ALT, _GUI, _CODE. */
 enum { MAIN_GROUP, MODIFIER_GROUP };
 
 /** Réglages en EEPROM (eeconfig « user ») : la valeur 0 d’une mémoire vierge vaut « allumé, pleine intensité ». */
@@ -109,6 +110,7 @@ static rgb_t layer_color(uint8_t layer) {
         case _CTRL:   return shade(MODIFIER_GROUP, AOKB_RED_ORANGE);
         case _ALT:    return shade(MODIFIER_GROUP, AOKB_BLUE_VIOLET);
         case _GUI:    return shade(MODIFIER_GROUP, AOKB_GREEN_YELLOW);
+        case _CODE:   return shade(MODIFIER_GROUP, AOKB_AMBER);
         case _BLUE:   return shade(MAIN_GROUP, AOKB_BLUE);
         case _NUM:    return shade(MAIN_GROUP, AOKB_GREEN);
         case _SYMB:   return shade(MAIN_GROUP, AOKB_RED);

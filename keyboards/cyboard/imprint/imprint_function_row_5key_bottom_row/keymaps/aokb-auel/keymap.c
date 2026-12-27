@@ -78,8 +78,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB, KC_Q,   KC_W,   KC_E,   KC_R,   KC_T,                                         KC_Y,   KC_U,   KC_I,   KC_O,   KC_P,   KC_LBRC,
     AO_LALT,KC_A,   KC_S,   KC_D,   KC_F,   KC_G,                                         KC_H,   KC_J,   KC_K,   KC_L,   KC_SCLN,KC_QUOT,
     AO_LCTL,KC_NUBS,KC_Z,   KC_X,   KC_C,   KC_V,                                         KC_B,   KC_N,   KC_M,   KC_COMM,KC_DOT, KC_SLSH,
-    AO_FN,  AO_SYMB,AO_GUI, KC_DLR, KC_SPC,   KC_LSFT,KC_SPC,  AO_SYMB, KC_TAB, KC_SPC, AO_MOVE,  KC_SPC, AO_SYMB,KC_ENT, AO_AO,  AO_LCTL,
+    AO_FN,  AO_SYMB,AO_GUI, KC_GRV, KC_SPC,   KC_LSFT,KC_SPC,  AO_SYMB, KC_TAB, KC_SPC, AO_MOVE,  KC_SPC, AO_SYMB,KC_ENT, AO_AO,  AO_LCTL,
                                               AO_NUM, AO_BLUE, AO_FN,   AO_NUM, KC_RSFT,AO_BLUE
+  ),
+  [_CODE] = LAYOUT_fun_full_bottom_row(
+    _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,_______,_______,                                      _______,_______,_______,_______,_______,_______,
+    _______,_______,_______,_______,_______,  _______,_______,_______,  _______,_______,_______,  _______,_______,_______,_______,_______,
+                                              _______,_______,_______,  _______,_______,_______
   ),
   [_STD] = LAYOUT_fun_full_bottom_row(
     KC_CAPS,KC_ESC, KC_ENT, KC_PSCR,MS_BTN2,MS_BTN1,                                      MS_BTN1,MS_BTN2,AO_CFG, AO_LINK,REPLAY, RECORD,
@@ -87,7 +96,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB, KC_Q,   KC_W,   KC_E,   KC_R,   KC_T,                                         KC_Y,   KC_U,   KC_I,   KC_O,   KC_P,   KC_LBRC,
     KC_LALT,KC_A,   KC_S,   KC_D,   KC_F,   KC_G,                                         KC_H,   KC_J,   KC_K,   KC_L,   KC_SCLN,KC_QUOT,
     KC_LCTL,KC_NUBS,KC_Z,   KC_X,   KC_C,   KC_V,                                         KC_B,   KC_N,   KC_M,   KC_COMM,KC_DOT, KC_SLSH,
-    AO_FN,  AO_SYMB,KC_LGUI,KC_DLR, KC_SPC,   KC_LSFT,KC_SPC,  AO_FN,   KC_TAB, KC_SPC, AO_MOVE,  KC_SPC, AO_SYMB,KC_ENT, KC_RBRC,AO_LCTL,
+    AO_FN,  AO_SYMB,KC_LGUI,KC_GRV, KC_SPC,   KC_LSFT,KC_SPC,  AO_FN,   KC_TAB, KC_SPC, AO_MOVE,  KC_SPC, AO_SYMB,KC_ENT, KC_RBRC,AO_LCTL,
                                               AO_NUM, KC_RALT, KC_ENT,  AO_NUM, KC_RSFT,KC_RALT
   ),
   [_CTRL] = LAYOUT_fun_full_bottom_row(
@@ -127,7 +136,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                               _______,_______,_______,  _______,_______,_______
   ),
   [_CONFIG] = LAYOUT_fun_full_bottom_row(
-    KC_SLEP,QK_BOOT,_______,AO_STD, _______,_______,                                      AO_MPLS,AO_MMNS,_______,RECSTOP,REPLAY2,RECORD2,
+    KC_SLEP,QK_BOOT,AO_CODE,AO_STD, _______,_______,                                      AO_MPLS,AO_MMNS,_______,RECSTOP,REPLAY2,RECORD2,
     _______,_______,_______,_______,AO_L2OF,AO_L2ON,                                      KC_BRIU,KC_BRID,_______,_______,_______,_______,
     _______,AO_GREK,_______,_______,AO_L2D, AO_L2U,                                       _______,_______,_______,_______,_______,_______,
     _______,_______,_______,_______,AO_L1OF,AO_L1ON,                                      AO_RUSS,_______,_______,_______,AO_PHON,_______,
