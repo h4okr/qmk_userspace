@@ -1,6 +1,8 @@
 #include "scripts.h"
 #include <string.h>
-#include "transactions.h"
+#ifdef SPLIT_KEYBOARD
+#    include "transactions.h"
+#endif
 #include "custom_keycodes.h"
 #include "../layers/aokb_auel.h"
 #include "script_table.h"
@@ -59,6 +61,7 @@ void aokb_auel_script_post_process_keys(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
+#ifdef SPLIT_KEYBOARD
 /** Esclave : reçoit le mode envoyé par le maître (https://docs.qmk.fm/features/split_keyboard#custom-data-sync). */
 static void receive_script(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
     if (in_size == sizeof(script)) memcpy(&script, in_data, sizeof(script));
@@ -77,3 +80,7 @@ void aokb_auel_script_sync_task(void) {
     if (transaction_rpc_send(AOKB_SYNC_SCRIPT, sizeof(script), &script)) last_sent = script;
     last_sync = timer_read32();
 }
+#else
+void aokb_auel_script_sync_init(void) {}
+void aokb_auel_script_sync_task(void) {}
+#endif

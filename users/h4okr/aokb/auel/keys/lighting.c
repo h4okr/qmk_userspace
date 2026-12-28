@@ -1,6 +1,8 @@
 #include "lighting.h"
 #include <string.h>
-#include "transactions.h"
+#ifdef SPLIT_KEYBOARD
+#    include "transactions.h"
+#endif
 #include "colors.h"
 #include "custom_keycodes.h"
 #include "scripts.h"
@@ -10,6 +12,10 @@
 #define LEVEL_STEP 16
 #define MAX_DIMMING (15 * LEVEL_STEP)
 #define BLINK_MS 400
+// Plafond des composantes : abaissé par les claviers qui allument toutes leurs DEL (courant USB).
+#ifndef AOKB_LIGHT_LEVEL_MAX
+#    define AOKB_LIGHT_LEVEL_MAX 255
+#endif
 
 /** Intensités : la première pour les couches courantes, les langues et l’enregistrement, la seconde pour _STD, _CTRL, _ALT, _GUI, _CODE. */
 enum { MAIN_GROUP, MODIFIER_GROUP };
@@ -58,14 +64,18 @@ bool aokb_auel_lighting_process_keys(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
+#ifdef SPLIT_KEYBOARD
 /** Esclave : reçoit l’état envoyé par le maître. */
 static void receive_state(uint8_t in_size, const void *in_data, uint8_t out_size, void *out_data) {
     if (in_size == sizeof(state)) memcpy(&state, in_data, sizeof(state));
 }
+#endif
 
 void aokb_auel_lighting_init(void) {
     state.settings.raw = eeconfig_read_user();
+#ifdef SPLIT_KEYBOARD
     transaction_register_rpc(AOKB_SYNC_LIGHT, receive_state);
+#endif
 #ifdef RGB_MATRIX_ENABLE
     // Fond noir sans écriture en EEPROM : seuls les indicateurs s’allument
     rgb_matrix_enable_noeeprom();
@@ -83,6 +93,7 @@ void aokb_auel_lighting_task(void) {
         eeconfig_update_user(saved);
     }
 
+#ifdef SPLIT_KEYBOARD
     static uint8_t  last_sent[sizeof(state)];
     static uint32_t last_sync = 0;
     if (!is_keyboard_master()) return;
@@ -90,16 +101,19 @@ void aokb_auel_lighting_task(void) {
     if (!memcmp(&state, last_sent, sizeof(state)) && timer_elapsed32(last_sync) < 500) return;
     if (transaction_rpc_send(AOKB_SYNC_LIGHT, sizeof(state), &state)) memcpy(last_sent, &state, sizeof(state));
     last_sync = timer_read32();
+#endif
 }
 
 #ifdef RGB_MATRIX_ENABLE
+#ifndef AOKB_LIGHT_WHOLE_BOARD
 // Index des DEL (diodes électroluminescentes) gauche et droite, voir "rgb_matrix.layout" dans info.json
 static const uint8_t btn1_leds[] = {2, 129};
 static const uint8_t btn2_leds[] = {8, 135};
+#endif
 
 /** Couleur ramenée à l’intensité du groupe ; noir si le groupe est éteint. */
 static rgb_t shade(uint8_t group, uint8_t r, uint8_t g, uint8_t b) {
-    const uint16_t level = state.settings.group[group].off ? 0 : 255 - state.settings.group[group].dimming;
+    const uint16_t level = state.settings.group[group].off ? 0 : (255 - state.settings.group[group].dimming) * AOKB_LIGHT_LEVEL_MAX / 255;
     return (rgb_t){.r = r * level / 255, .g = g * level / 255, .b = b * level / 255};
 }
 
@@ -123,12 +137,14 @@ static rgb_t layer_color(uint8_t layer) {
     }
 }
 
+#ifndef AOKB_LIGHT_WHOLE_BOARD
 /** Applique `color` à une paire de DEL. */
 static void set_pair(const uint8_t leds[2], rgb_t color, uint8_t led_min, uint8_t led_max) {
     for (uint8_t i = 0; i < 2; i++) {
         RGB_MATRIX_INDICATOR_SET_COLOR(leds[i], color.r, color.g, color.b);
     }
 }
+#endif
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     // Une couche combinée se lit sur deux touches : première couche sur MS_BTN1, seconde sur MS_BTN2.
@@ -160,8 +176,18 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                                           : shade(MAIN_GROUP, AOKB_ROSE);
     }
 
+#ifdef AOKB_LIGHT_WHOLE_BOARD
+    // Tout le clavier montre la couche ; RECORD tient lieu de MS_BTN1 et REPLAY de MS_BTN2.
+    const rgb_t board = layer_color(first);
+    for (uint8_t i = led_min; i < led_max; i++) {
+        rgb_matrix_set_color(i, board.r, board.g, board.b);
+    }
+    RGB_MATRIX_INDICATOR_SET_COLOR(g_led_config.matrix_co[0][6], btn1.r, btn1.g, btn1.b);
+    RGB_MATRIX_INDICATOR_SET_COLOR(g_led_config.matrix_co[0][8], btn2.r, btn2.g, btn2.b);
+#else
     set_pair(btn1_leds, btn1, led_min, led_max);
     set_pair(btn2_leds, btn2, led_min, led_max);
+#endif
     return false;
 }
 #endif

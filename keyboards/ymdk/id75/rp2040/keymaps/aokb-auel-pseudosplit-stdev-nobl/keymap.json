@@ -1,0 +1,8 @@
+{
+    "modules": ["h4okr/custom_shift_keys"],
+    "version": 1,
+    "author": "h4okr",
+    "keyboard": "ymdk/id75/rp2040",
+    "keymap": "aokb-auel-pseudosplit-stdev-nobl",
+    "layout": "LAYOUT_ortho_5x15"
+}
