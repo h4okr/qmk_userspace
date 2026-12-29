@@ -1,7 +1,9 @@
 #SRC += ../aokb/shift/custom_shift.c
-SRC += ../aokb/auel/keys/custom_keys.c
+# VPATH et noms nus : un « ../ » dans SRC placerait les objets hors du dossier propre au clavier.
+VPATH += $(USER_PATH)/../aokb/auel/keys
+SRC += custom_keys.c
 #SRC += ../aokb/auel/keys/custom_shift.c
-SRC += ../aokb/auel/keys/layer_keys.c
-SRC += ../aokb/auel/keys/lighting.c
-SRC += ../aokb/auel/keys/scripts.c
-SRC += ../aokb/auel/keys/utilities.c
+SRC += layer_keys.c
+SRC += lighting.c
+SRC += scripts.c
+SRC += utilities.c

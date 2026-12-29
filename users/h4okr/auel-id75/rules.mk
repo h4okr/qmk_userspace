@@ -9,10 +9,12 @@ MOUSEKEY_ENABLE = yes
 NKRO_ENABLE = yes
 COMMAND_ENABLE = no
 
-SRC += ../aokb/auel/keys/custom_keys.c
-SRC += ../aokb/auel/keys/layer_keys.c
-SRC += ../aokb/auel/keys/scripts.c
-SRC += ../aokb/auel/keys/utilities.c
+# VPATH et noms nus : un « ../ » dans SRC placerait les objets hors du dossier propre au clavier.
+VPATH += $(USER_PATH)/../aokb/auel/keys
+SRC += custom_keys.c
+SRC += layer_keys.c
+SRC += scripts.c
+SRC += utilities.c
 ifneq ($(strip $(RGB_MATRIX_ENABLE)), no)
-SRC += ../aokb/auel/keys/lighting.c
+SRC += lighting.c
 endif
