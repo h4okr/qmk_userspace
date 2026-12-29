@@ -59,6 +59,10 @@ enum custom_keycodes {
   AO_7,
   AO_8,
   AO_9,
+  AO_PPLS,
+  AO_PMNS,
+  AO_PAST,
+  AO_PSLS,
   // End of list mark
   AO_SAFE_RANGE
 };

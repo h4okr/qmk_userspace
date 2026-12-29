@@ -171,6 +171,42 @@ bool aokb_auel_custom_process_keys(uint16_t keycode, keyrecord_t *record) {
         if (layer_state_is(_NUM)) register_code(KC_SCRL);
       }
       return false;
+    case AO_PPLS:
+      if (record->event.pressed) {
+        unregister_code(KC_SCRL);
+        register_code16(KC_PPLS);
+      } else {
+        unregister_code16(KC_PPLS);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
+      }
+      return false;
+    case AO_PMNS:
+      if (record->event.pressed) {
+        unregister_code(KC_SCRL);
+        register_code16(KC_PMNS);
+      } else {
+        unregister_code16(KC_PMNS);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
+      }
+      return false;
+    case AO_PAST:
+      if (record->event.pressed) {
+        unregister_code(KC_SCRL);
+        register_code16(KC_PAST);
+      } else {
+        unregister_code16(KC_PAST);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
+      }
+      return false;
+    case AO_PSLS:
+      if (record->event.pressed) {
+        unregister_code(KC_SCRL);
+        register_code16(KC_PSLS);
+      } else {
+        unregister_code16(KC_PSLS);
+        if (layer_state_is(_NUM)) register_code(KC_SCRL);
+      }
+      return false;
   }
   return true;
 }

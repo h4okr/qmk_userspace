@@ -13,6 +13,7 @@
 #define AO_CODE TG(_CODE) // frappe de développement
 #define AO_FN   MO(_FUNC)
 #define AO_MOVE TT(_MOVE)
+#define AO_MMOV MO(_MOVE)
 #define AO_CFG  MO(_CONFIG)
 #define AO_AO   MO(_AO)
 
