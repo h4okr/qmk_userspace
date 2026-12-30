@@ -9,8 +9,6 @@
 #include "../layers/aokb_auel.h"
 #include "../layers/aokb_dev.h"
 
-#define LEVEL_STEP 16
-#define MAX_DIMMING (15 * LEVEL_STEP)
 #define BLINK_MS 400
 // Plafond des composantes : abaissé par les claviers qui allument toutes leurs DEL (courant USB).
 #ifndef AOKB_LIGHT_LEVEL_MAX
@@ -47,6 +45,24 @@ bool dynamic_macro_record_end_user(int8_t direction) {
     return true;
 }
 
+/** Paliers d’intensité : resserrés en bas, où l’œil distingue les plus petits écarts. Sous 8, les teintes voisines se confondent. */
+static const uint8_t levels[] = {1, 2, 3, 4, 6, 8, 11, 15, 19, 23, 31, 47, 63, 79, 95, 111, 127, 143, 159, 175, 191, 207, 223, 239, 255};
+
+/** Palier voisin de `level` vers le haut (`up`) ou le bas ; `level` inchangé en bout d’échelle. */
+static uint8_t next_level(uint8_t level, bool up) {
+    if (up) {
+        for (uint8_t i = 0; i < ARRAY_SIZE(levels); i++) {
+            if (levels[i] > level) return levels[i];
+        }
+    } else {
+        for (uint8_t i = ARRAY_SIZE(levels); i-- > 0;) {
+            if (levels[i] < level) return levels[i];
+        }
+    }
+    return level;
+}
+
+/** Réglage des intensités par AO_L1… et AO_L2… ; faux si la touche est consommée. */
 bool aokb_auel_lighting_process_keys(uint16_t keycode, keyrecord_t *record) {
     if (keycode < AO_L1U || keycode > AO_L2ON) return true;
     if (record->event.pressed) {
@@ -55,8 +71,8 @@ bool aokb_auel_lighting_process_keys(uint16_t keycode, keyrecord_t *record) {
         uint8_t      *dimming = &state.settings.group[index / 4].dimming;
         bool         *off     = &state.settings.group[index / 4].off;
         switch (index % 4) {
-            case 0: if (*dimming >= LEVEL_STEP) *dimming -= LEVEL_STEP; break;
-            case 1: if (*dimming < MAX_DIMMING) *dimming += LEVEL_STEP; break;
+            case 0: *dimming = 255 - next_level(255 - *dimming, true); break;
+            case 1: *dimming = 255 - next_level(255 - *dimming, false); break;
             case 2: *off = true; break;
             case 3: *off = false; break;
         }
@@ -111,10 +127,16 @@ static const uint8_t btn1_leds[] = {2, 129};
 static const uint8_t btn2_leds[] = {8, 135};
 #endif
 
+/** Composante mise à l’échelle, arrondie vers le haut pour qu’une composante non nulle ne s’éteigne pas aux paliers bas. */
+static uint8_t scale(uint8_t component, uint32_t level) {
+    return (component * level + 255 * 255 - 1) / (255 * 255);
+}
+
 /** Couleur ramenée à l’intensité du groupe ; noir si le groupe est éteint. */
 static rgb_t shade(uint8_t group, uint8_t r, uint8_t g, uint8_t b) {
-    const uint16_t level = state.settings.group[group].off ? 0 : (255 - state.settings.group[group].dimming) * AOKB_LIGHT_LEVEL_MAX / 255;
-    return (rgb_t){.r = r * level / 255, .g = g * level / 255, .b = b * level / 255};
+    // Produit de l’intensité et du plafond, sur 255 × 255 : une seule division, dans scale().
+    const uint32_t level = state.settings.group[group].off ? 0 : (uint32_t)(255 - state.settings.group[group].dimming) * AOKB_LIGHT_LEVEL_MAX;
+    return (rgb_t){.r = scale(r, level), .g = scale(g, level), .b = scale(b, level)};
 }
 
 /** Couleur d’une couche simple ; noir sur _AUEL. */
