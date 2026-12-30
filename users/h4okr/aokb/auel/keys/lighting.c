@@ -176,7 +176,17 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                                           : shade(MAIN_GROUP, AOKB_ROSE);
     }
 
-#ifdef AOKB_LIGHT_WHOLE_BOARD
+#if defined(AOKB_LIGHT_FEW_LEDS)
+    // Carte sans DEL par touche : les premières de la chaîne montrent la couche, seule celle sous l’espace
+    // droite clignote (mode d’écriture, ou enregistrement, qui l’emporte).
+    if (state.recording && lit) btn2 = btn1;
+    const rgb_t board = layer_color(first);
+    for (uint8_t i = led_min; i < led_max; i++) {
+        const rgb_t color = i < AOKB_LIGHT_FEW_LEDS ? board : (rgb_t){0};
+        rgb_matrix_set_color(i, color.r, color.g, color.b);
+    }
+    RGB_MATRIX_INDICATOR_SET_COLOR(AOKB_LIGHT_RIGHT_SPACE_LED, btn2.r, btn2.g, btn2.b);
+#elif defined(AOKB_LIGHT_WHOLE_BOARD)
     // Tout le clavier montre la couche ; RECORD tient lieu de MS_BTN1 et REPLAY de MS_BTN2.
     const rgb_t board = layer_color(first);
     for (uint8_t i = led_min; i < led_max; i++) {
